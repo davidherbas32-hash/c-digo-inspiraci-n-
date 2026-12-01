@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "proyecto": {
+    "nombre": "Juego de adivinar el numero",
+    "descripcion": "Un juego de consola donde la computadora piensa un numero del 1 al 100 y el usuario intenta adivinarlo con pistas de mayor/menor.",
+    "lenguaje": "Python"
+  },
+  "pasos": [
+    {
+      "numero": 1,
+      "titulo": "Crear el archivo principal y el mensaje de bienvenida",
+      "descripcion": "Crea el archivo donde vivira tu programa e imprime un mensaje de bienvenida al juego.",
+      "criterio_completado": "Al ejecutar el programa se ve un mensaje de bienvenida en la pantalla.",
+      "completado": true,
+      "nota": "Cree main.py y use print() para mostrar el mensaje de bienvenida.",
+      "ayuda_solicitada": 0,
+      "texto": "Crear el archivo principal y el mensaje de bienvenida"
+    },
+    {
+      "numero": 2,
+      "titulo": "Generar el numero secreto",
+      "descripcion": "Genera un numero aleatorio entre 1 y 100 usando el modulo random y guardalo en una variable.",
+      "criterio_completado": "El programa elige un numero distinto cada vez que se ejecuta.",
+      "completado": true,
+      "nota": "Use random.randint(1, 100) y lo guarde en una variable numero_secreto.",
+      "ayuda_solicitada": 0,
+      "texto": "Generar el numero secreto"
+    },
+    {
+      "numero": 3,
+      "titulo": "Leer el numero que escribe el usuario",
+      "descripcion": "Pide al usuario que escriba un numero con input() y convierte ese texto a entero.",
+      "criterio_completado": "El programa acepta un numero escrito por el usuario sin fallar.",
+      "completado": false,
+      "nota": "",
+      "ayuda_solicitada": 0,
+      "texto": "Leer el numero que escribe el usuario"
+    },
+    {
+      "numero": 4,
+      "titulo": "Comparar el numero ingresado con el secreto",
+      "descripcion": "Compara el numero ingresado con el numero secreto y muestra si es mayor, menor o igual.",
+      "criterio_completado": "El programa dice correctamente 'mayor', 'menor' o 'correcto'.",
+      "completado": false,
+      "nota": "",
+      "ayuda_solicitada": 0,
+      "texto": "Comparar el numero ingresado con el secreto"
+    },
+    {
+      "numero": 5,
+      "titulo": "Repetir hasta adivinar",
+      "descripcion": "Usa un bucle while para repetir el proceso hasta que el usuario adivine correctamente, contando los intentos.",
+      "criterio_completado": "El juego termina solo cuando se adivina, y muestra cuantos intentos se usaron.",
+      "completado": false,
+      "nota": "",
+      "ayuda_solicitada": 0,
+      "texto": "Repetir hasta adivinar"
+    }
+  ],
+  "paso_actual": 3,
+  "tema": "claro"
+}

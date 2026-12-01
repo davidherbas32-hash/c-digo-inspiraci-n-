@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Datos y configuración LOCAL del usuario (nunca subir claves ni progreso personal)
+estudio_ia_datos.json
+estudio_ia_config.json
+.estudio_ia/
