@@ -1,21 +1,24 @@
-# Código Inspiración (versión Go + web) — Estudio de Código con IA
+# Código Inspiración — 🐹 hecho en Go
 
-Esta es la versión **Go + HTML/CSS/JS** de **Código Inspiración**: una
-aplicación de escritorio para aprender a programar construyendo un proyecto
-real, un paso a la vez, con ayuda directa de **Claude** (la IA de
-[Anthropic](https://www.anthropic.com/)).
+**Código Inspiración** es una aplicación de escritorio **escrita en Go**
+para aprender a programar construyendo un proyecto real, un paso a la vez,
+con ayuda directa de **Claude** (la IA de [Anthropic](https://www.anthropic.com/)).
 
-Es la misma metodología y funcionalidad que la versión en Python/`tkinter`
-que vive en `../app/`, pero reconstruida desde cero imitando la arquitectura
-del punto de venta en Go del propio usuario: un servidor HTTP local servido
-desde un **único archivo `.exe`** (con el frontend incrustado vía
-`go:embed`), que abre una ventana propia de Chrome/Edge en modo `--app=`
-(sin barra de navegador, como si fuera una app nativa) en vez de usar una
-librería gráfica de escritorio.
+Un **único binario en Go** (sin Python, sin Node, sin runtime que instalar):
+trae su propio servidor HTTP local y su interfaz web (HTML/CSS/JS vanilla)
+incrustados dentro del mismo `.exe` con `go:embed`, y abre una ventana
+propia de Chrome/Edge en modo `--app=` (sin barra de navegador, como una
+app nativa) — la misma arquitectura que usa el **punto de venta en Go** del
+propio autor, aplicada aquí a un proyecto educativo.
 
 **Código Inspiración** es un proyecto educativo que usa la API de Claude
 para enseñar a programar paso a paso. Está hecho como una pequeña
 *inversión a largo plazo* en aprender a programar con ayuda de IA.
+
+> Nota: existe también una versión alternativa en Python/`tkinter` en
+> `../app/`, con la misma idea pero otra tecnología de base. Esta carpeta
+> (`app_go/`) es la versión **recomendada**: un solo `.exe` nativo en Go,
+> sin ningún Python involucrado.
 
 ## Cómo funciona por dentro
 
@@ -44,7 +47,7 @@ para enseñar a programar paso a paso. Está hecho como una pequeña
   ventanas se cerraron), el proceso del servidor termina solo, para no
   dejar procesos huérfanos corriendo en segundo plano.
 
-## La metodología (igual que la versión en Python)
+## La metodología
 
 1. Describes tu proyecto en la sección **Proyecto**: en qué consiste, qué
    quieres construir, y eliges el lenguaje de programación (Python, C++,

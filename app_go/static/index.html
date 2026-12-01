@@ -13,6 +13,7 @@
       <div class="marca">
         <span class="marca-icono">✨</span>
         <span class="marca-texto">Código<br>Inspiración</span>
+        <span class="badge-go" title="Backend y servidor local escritos en Go">🐹 Hecho en Go</span>
       </div>
       <ul class="menu">
         <li><button class="menu-item activo" data-seccion="proyecto">📁 Proyecto</button></li>
@@ -21,6 +22,9 @@
         <li><button class="menu-item" data-seccion="config">⚙️ Configuración</button></li>
         <li><button class="menu-item" data-seccion="acerca">ℹ️ Acerca de</button></li>
       </ul>
+      <div class="pie-barra">
+        <span class="pie-barra-texto">Binario único en Go · sin Python · sin instalador</span>
+      </div>
       <button id="btn-tema" class="btn-tema" title="Cambiar tema">🌙 Oscuro</button>
     </nav>
 
@@ -140,6 +144,13 @@
             <strong>Código Inspiración</strong> — un proyecto educativo que usa la API de
             Claude (Anthropic) para enseñar a programar paso a paso. Hecho como una
             pequeña inversión a largo plazo en aprender con IA.
+          </p>
+          <p class="texto-acerca">
+            <span class="badge-go badge-go-grande">🐹 Hecho en Go</span>
+            Este programa es <strong>un único binario escrito en Go</strong> (no en Python):
+            trae su propio servidor local y su interfaz (HTML/CSS/JS) incrustados en el
+            mismo <code>.exe</code>, igual que el punto de venta de este mismo autor. Tus
+            datos se guardan en una base de datos SQLite local, nunca en la nube.
           </p>
           <div class="fila-botones">
             <a class="btn btn-secundario" id="btn-exportar" href="/api/exportar" download="codigo_inspiracion_progreso.json">⬇️ Exportar progreso (JSON)</a>
