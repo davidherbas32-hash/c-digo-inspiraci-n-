@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - claude/youthful-wright-gfbsc3
+    paths:
+      - "app/**"
+      - ".github/workflows/build-windows.yml"
   workflow_dispatch: {}
 
 permissions:
