@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Código Inspiración</title>
+<link rel="stylesheet" href="/css/estilo.css" />
+</head>
+<body data-tema="claro">
+  <div class="app">
+    <!-- Barra lateral -->
+    <nav class="barra-lateral">
+      <div class="marca">
+        <span class="marca-icono">✨</span>
+        <span class="marca-texto">Código<br>Inspiración</span>
+      </div>
+      <ul class="menu">
+        <li><button class="menu-item activo" data-seccion="proyecto">📁 Proyecto</button></li>
+        <li><button class="menu-item" data-seccion="plan">🗺️ Plan de pasos</button></li>
+        <li><button class="menu-item" data-seccion="progreso">🚀 Progreso</button></li>
+        <li><button class="menu-item" data-seccion="config">⚙️ Configuración</button></li>
+        <li><button class="menu-item" data-seccion="acerca">ℹ️ Acerca de</button></li>
+      </ul>
+      <button id="btn-tema" class="btn-tema" title="Cambiar tema">🌙 Oscuro</button>
+    </nav>
+
+    <!-- Panel principal -->
+    <main class="panel-principal">
+      <!-- Ticket superior -->
+      <header class="ticket">
+        <div class="ticket-fila">
+          <div class="ticket-dato">
+            <span class="ticket-etiqueta">Proyecto activo</span>
+            <span class="ticket-valor" id="ticket-proyecto">Sin proyecto</span>
+          </div>
+          <div class="ticket-dato">
+            <span class="ticket-etiqueta">Lenguaje</span>
+            <span class="ticket-valor" id="ticket-lenguaje">—</span>
+          </div>
+          <div class="ticket-dato ticket-dato-derecha">
+            <span class="ticket-etiqueta">Avance</span>
+            <span class="ticket-valor" id="ticket-paso">Paso 0 de 0</span>
+          </div>
+        </div>
+        <div class="barra-progreso">
+          <div class="barra-progreso-relleno" id="barra-progreso-relleno" style="width:0%"></div>
+        </div>
+      </header>
+
+      <!-- Secciones -->
+      <section id="seccion-proyecto" class="seccion activa">
+        <h1>📁 Tu proyecto</h1>
+        <p class="subtitulo">Describe qué quieres construir. Este es el punto de partida de todo tu plan de aprendizaje.</p>
+        <div class="tarjeta tarjeta-formulario">
+          <label>Nombre del proyecto
+            <input type="text" id="input-nombre" placeholder="Ej: Una agenda de contactos" maxlength="120" />
+          </label>
+          <label>Descripción
+            <textarea id="input-descripcion" rows="4" placeholder="¿Qué debería hacer tu proyecto? ¿Qué funcionalidades quieres?"></textarea>
+          </label>
+          <label>Lenguaje de programación
+            <select id="input-lenguaje">
+              <option>Python</option>
+              <option>C++</option>
+              <option>JavaScript</option>
+              <option>Java</option>
+              <option>C#</option>
+              <option>Otro</option>
+            </select>
+          </label>
+          <div class="fila-botones">
+            <button class="btn btn-primario" id="btn-guardar-proyecto">💾 Guardar proyecto</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="seccion-plan" class="seccion">
+        <h1>🗺️ Plan de pasos</h1>
+        <p class="subtitulo">Divide tu proyecto en pasos pequeños y manejables. Puedes dejar que Claude lo haga por ti, o pegar un plan que ya tengas.</p>
+        <div class="tarjeta">
+          <div class="fila-botones">
+            <button class="btn btn-primario btn-grande" id="btn-generar-plan">✨ Generar plan con IA</button>
+            <button class="btn btn-secundario" id="btn-mostrar-manual">📋 Pegar plan manualmente</button>
+          </div>
+          <div id="caja-manual" class="caja-manual oculto">
+            <p class="ayuda-texto">Pega aquí un plan de pasos (una línea = un paso). Puedes separar título y descripción con ":" o "-".</p>
+            <textarea id="input-plan-manual" rows="8" placeholder="Paso 1: Crear la estructura del proyecto&#10;Paso 2: Leer datos de entrada&#10;..."></textarea>
+            <div class="fila-botones">
+              <button class="btn btn-primario" id="btn-guardar-plan-manual">Guardar plan</button>
+            </div>
+          </div>
+          <p id="mensaje-plan" class="mensaje oculto"></p>
+        </div>
+        <div id="lista-plan" class="grilla-tarjetas"></div>
+      </section>
+
+      <section id="seccion-progreso" class="seccion">
+        <h1>🚀 Progreso</h1>
+        <p class="subtitulo">Trabaja un paso a la vez. Pide pistas si te atoras, y revisa tu trabajo antes de avanzar.</p>
+        <div id="progreso-vacio" class="tarjeta oculto">
+          <p>Todavía no tienes un plan de pasos. Ve a <strong>Plan de pasos</strong> para generarlo o pegarlo.</p>
+        </div>
+        <div id="progreso-contenido"></div>
+      </section>
+
+      <section id="seccion-config" class="seccion">
+        <h1>⚙️ Configuración</h1>
+        <p class="subtitulo">Conecta tu propia clave de la API de Anthropic. Se guarda solo en tu computadora.</p>
+        <div class="tarjeta tarjeta-formulario">
+          <label>Clave de API de Anthropic
+            <div class="fila-clave">
+              <input type="password" id="input-clave-api" placeholder="sk-ant-..." autocomplete="off" />
+              <button class="btn btn-icono" id="btn-mostrar-clave" title="Mostrar/ocultar">👁️</button>
+            </div>
+          </label>
+          <p id="estado-clave" class="ayuda-texto">Cargando estado...</p>
+          <label>Modelo
+            <select id="input-modelo"></select>
+          </label>
+          <div class="fila-botones">
+            <button class="btn btn-primario" id="btn-guardar-config">💾 Guardar configuración</button>
+            <button class="btn btn-secundario" id="btn-probar-conexion">🔌 Probar conexión</button>
+          </div>
+          <p id="mensaje-config" class="mensaje oculto"></p>
+        </div>
+        <div class="tarjeta">
+          <h2>Cómo conseguir tu clave</h2>
+          <ol class="lista-pasos-texto">
+            <li>Ve a <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a> y crea una cuenta o inicia sesión.</li>
+            <li>Genera una clave de API (API key) desde el panel.</li>
+            <li>Cópiala y pégala arriba. El uso de la API tiene costo según cuánto la uses.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="seccion-acerca" class="seccion">
+        <h1>ℹ️ Acerca de</h1>
+        <div class="tarjeta">
+          <p class="texto-acerca">
+            <strong>Código Inspiración</strong> — un proyecto educativo que usa la API de
+            Claude (Anthropic) para enseñar a programar paso a paso. Hecho como una
+            pequeña inversión a largo plazo en aprender con IA.
+          </p>
+          <div class="fila-botones">
+            <a class="btn btn-secundario" id="btn-exportar" href="/api/exportar" download="codigo_inspiracion_progreso.json">⬇️ Exportar progreso (JSON)</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay oculto">
+    <div class="modal">
+      <h2 id="modal-titulo">Título</h2>
+      <div id="modal-cuerpo" class="modal-cuerpo"></div>
+      <div class="fila-botones">
+        <button class="btn btn-secundario" id="modal-cerrar">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
