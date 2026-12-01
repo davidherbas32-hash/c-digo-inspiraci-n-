@@ -11,3 +11,4 @@ estudio_ia_config.json
 app_go/CodigoInspiracion_linux
 app_go/*.db
 .codigo_inspiracion/
+app_go/codigoinspiracion
