@@ -16,6 +16,73 @@
     modelosDisponibles: [],
   };
 
+  // --- editor de código (Monaco) para "Ejecutar código" -----------------
+
+  // Lenguajes que el backend sabe ejecutar y su identificador de lenguaje
+  // de Monaco (para el resaltado de sintaxis).
+  const LENGUAJES_EJECUTABLES = {
+    Python: "python",
+    JavaScript: "javascript",
+    "C++": "cpp",
+    Java: "java",
+    "C#": "csharp",
+  };
+
+  let promesaMonaco = null;
+  let editorCodigo = null;
+
+  // cargarMonaco() carga una sola vez el editor Monaco (motor de VS Code),
+  // servido localmente desde /vendor/monaco/vs — sin red, sin CDN — para
+  // que el .exe siga siendo autocontenido.
+  function cargarMonaco() {
+    if (promesaMonaco) return promesaMonaco;
+    promesaMonaco = new Promise((resolve, reject) => {
+      if (window.monaco) {
+        resolve(window.monaco);
+        return;
+      }
+      if (!window.require || !window.require.config) {
+        reject(new Error("No se encontró el cargador del editor de código."));
+        return;
+      }
+      window.require.config({ paths: { vs: "/vendor/monaco/vs" } });
+      window.require(["vs/editor/editor.main"], () => resolve(window.monaco), reject);
+    });
+    return promesaMonaco;
+  }
+
+  function destruirEditorCodigo() {
+    if (editorCodigo) {
+      editorCodigo.dispose();
+      editorCodigo = null;
+    }
+  }
+
+  async function crearEditorCodigo(lenguajeInicial) {
+    const contenedor = document.getElementById("editor-codigo-monaco");
+    if (!contenedor) return;
+    try {
+      const monaco = await cargarMonaco();
+      // Puede que el contenedor ya no exista si el usuario navegó mientras
+      // el editor cargaba.
+      if (!document.getElementById("editor-codigo-monaco")) return;
+      destruirEditorCodigo();
+      editorCodigo = monaco.editor.create(contenedor, {
+        value: "",
+        language: LENGUAJES_EJECUTABLES[lenguajeInicial] || "python",
+        theme: estado.tema === "oscuro" ? "vs-dark" : "vs",
+        fontSize: 13,
+        fontFamily: "SFMono-Regular, Consolas, 'Liberation Mono', Menlo, Monaco, monospace",
+        minimap: { enabled: false },
+        automaticLayout: true,
+        scrollBeyondLastLine: false,
+        wordWrap: "on",
+      });
+    } catch (e) {
+      contenedor.textContent = "No se pudo cargar el editor de código: " + e.message;
+    }
+  }
+
   // --- utilidades de red ---------------------------------------------
 
   async function api(metodo, ruta, cuerpo) {
@@ -71,7 +138,10 @@
     estado.tema = tema;
     document.body.dataset.tema = tema;
     const btn = document.getElementById("btn-tema");
-    btn.textContent = tema === "oscuro" ? "☀️ Claro" : "🌙 Oscuro";
+    btn.textContent = tema === "oscuro" ? "Tema claro" : "Tema oscuro";
+    if (window.monaco) {
+      window.monaco.editor.setTheme(tema === "oscuro" ? "vs-dark" : "vs");
+    }
   }
 
   function configurarTema() {
@@ -156,7 +226,7 @@
       div.innerHTML = `
         <div class="tarjeta-paso-encabezado">
           <span class="tarjeta-paso-numero">Paso ${paso.numero}</span>
-          <span class="tarjeta-paso-estado">${paso.completado ? "✅" : "⬜"}</span>
+          <span class="tarjeta-paso-estado">${paso.completado ? "✓" : "○"}</span>
         </div>
         <h3 class="tarjeta-paso-titulo">${escaparHTML(paso.titulo)}</h3>
         <p class="tarjeta-paso-descripcion">${escaparHTML(paso.descripcion || "")}</p>
@@ -227,6 +297,9 @@
   function renderizarProgreso() {
     const vacio = document.getElementById("progreso-vacio");
     const contenido = document.getElementById("progreso-contenido");
+    // El editor Monaco vive dentro de #progreso-contenido; hay que
+    // destruirlo antes de reemplazar ese HTML o quedaría huérfano.
+    destruirEditorCodigo();
     if (!estado.pasos.length) {
       vacio.classList.remove("oculto");
       contenido.innerHTML = "";
@@ -240,21 +313,47 @@
 
     let html = "";
     if (pasoActivo) {
+      const lenguajeProyecto = estado.proyecto && estado.proyecto.lenguaje;
+      const lenguajePorDefecto = LENGUAJES_EJECUTABLES[lenguajeProyecto] ? lenguajeProyecto : "Python";
+      const opcionesLenguaje = Object.keys(LENGUAJES_EJECUTABLES).map((l) =>
+        `<option value="${l}"${l === lenguajePorDefecto ? " selected" : ""}>${l}</option>`
+      ).join("");
       html += `
         <div class="tarjeta-paso-activo">
           <span class="etiqueta-paso-numero">Paso ${pasoActivo.numero} de ${total}</span>
           <h2>${escaparHTML(pasoActivo.titulo)}</h2>
           <p>${escaparHTML(pasoActivo.descripcion || "")}</p>
           ${pasoActivo.criterio_completado ? `<div class="criterio"><strong>¿Cuándo está listo?</strong> ${escaparHTML(pasoActivo.criterio_completado)}</div>` : ""}
-          <label>Tus notas / código para este paso
-            <textarea id="input-nota-paso" rows="8" placeholder="Escribe aquí tu código o tus notas sobre este paso...">${escaparHTML(pasoActivo.nota || "")}</textarea>
+          <label>Tus notas para este paso
+            <textarea id="input-nota-paso" rows="5" placeholder="Escribe aquí tus notas sobre este paso...">${escaparHTML(pasoActivo.nota || "")}</textarea>
           </label>
           <div class="fila-botones">
-            <button class="btn btn-secundario" id="btn-pedir-pista">💡 Pedir una pista</button>
-            <button class="btn btn-secundario" id="btn-revisar-trabajo">✅ Revisar mi trabajo</button>
-            <button class="btn btn-primario" id="btn-completar-paso">🏁 Marcar como completado</button>
+            <button class="btn btn-secundario" id="btn-pedir-pista">Pedir una pista</button>
+            <button class="btn btn-secundario" id="btn-revisar-trabajo">Revisar mi trabajo</button>
+            <button class="btn btn-primario" id="btn-completar-paso">Marcar como completado</button>
           </div>
           <div id="respuesta-ia" class="respuesta-ia oculto"></div>
+
+          <div class="bloque-ejecutar">
+            <div class="bloque-ejecutar-encabezado">
+              <h3>Ejecutar código</h3>
+              <select id="input-lenguaje-ejecutar" class="select-codigo">${opcionesLenguaje}</select>
+            </div>
+            <p class="nota-ejecucion-local">
+              El código se ejecuta directamente en esta computadora, con tus propios permisos
+              — igual que si lo corrieras desde tu propia terminal. No hay aislamiento ni
+              sandboxing adicional: evita ejecutar código en el que no confíes.
+            </p>
+            <div id="editor-codigo-monaco" class="editor-codigo-monaco"></div>
+            <div class="fila-botones">
+              <button class="btn btn-primario" id="btn-ejecutar-codigo">Ejecutar</button>
+            </div>
+            <div id="consola-salida" class="consola-salida oculto">
+              <div class="consola-salida-cabecera" id="consola-salida-estado">—</div>
+              <pre id="consola-salida-stdout" class="consola-salida-bloque"></pre>
+              <pre id="consola-salida-stderr" class="consola-salida-bloque consola-salida-stderr"></pre>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -266,7 +365,7 @@
         <div class="${clases}">
           <div class="tarjeta-paso-encabezado">
             <span class="tarjeta-paso-numero">Paso ${paso.numero}</span>
-            <span class="tarjeta-paso-estado">${paso.completado ? "✅" : bloqueado ? "🔒" : "⬜"}</span>
+            <span class="tarjeta-paso-estado">${paso.completado ? "✓" : bloqueado ? "🔒" : "○"}</span>
           </div>
           <h3 class="tarjeta-paso-titulo">${escaparHTML(paso.titulo)}</h3>
           <p class="tarjeta-paso-descripcion">${escaparHTML(paso.descripcion || "")}</p>
@@ -280,6 +379,56 @@
       document.getElementById("btn-pedir-pista").addEventListener("click", () => pedirPista(pasoActivo.numero));
       document.getElementById("btn-revisar-trabajo").addEventListener("click", () => revisarTrabajo(pasoActivo.numero));
       document.getElementById("btn-completar-paso").addEventListener("click", () => completarPaso(pasoActivo.numero));
+      document.getElementById("btn-ejecutar-codigo").addEventListener("click", ejecutarCodigo);
+
+      const lenguajeProyecto = estado.proyecto && estado.proyecto.lenguaje;
+      const lenguajePorDefecto = LENGUAJES_EJECUTABLES[lenguajeProyecto] ? lenguajeProyecto : "Python";
+      crearEditorCodigo(lenguajePorDefecto);
+      document.getElementById("input-lenguaje-ejecutar").addEventListener("change", (ev) => {
+        if (editorCodigo && window.monaco) {
+          const lenguajeMonaco = LENGUAJES_EJECUTABLES[ev.target.value] || "plaintext";
+          window.monaco.editor.setModelLanguage(editorCodigo.getModel(), lenguajeMonaco);
+        }
+      });
+    }
+  }
+
+  // --- ejecutar código ----------------------------------------------------
+
+  async function ejecutarCodigo() {
+    const boton = document.getElementById("btn-ejecutar-codigo");
+    const lenguaje = document.getElementById("input-lenguaje-ejecutar").value;
+    const consola = document.getElementById("consola-salida");
+    const estadoEl = document.getElementById("consola-salida-estado");
+    const stdoutEl = document.getElementById("consola-salida-stdout");
+    const stderrEl = document.getElementById("consola-salida-stderr");
+    const codigo = editorCodigo ? editorCodigo.getValue() : "";
+
+    if (!codigo.trim()) {
+      alert("Escribe algo de código en el editor antes de ejecutar.");
+      return;
+    }
+
+    boton.disabled = true;
+    boton.classList.add("cargando");
+    consola.classList.remove("oculto");
+    estadoEl.textContent = "Ejecutando " + lenguaje + "...";
+    stdoutEl.textContent = "";
+    stderrEl.textContent = "";
+
+    try {
+      const r = await api("POST", "/api/ejecutar", { lenguaje, codigo });
+      stdoutEl.textContent = r.stdout || "";
+      stderrEl.textContent = r.stderr || "";
+      estadoEl.textContent = r.tiempo_agotado
+        ? "Tiempo de ejecución agotado"
+        : `Proceso terminado · código de salida ${r.codigo_salida}`;
+    } catch (e) {
+      estadoEl.textContent = "No se pudo ejecutar el código";
+      stderrEl.textContent = e.message;
+    } finally {
+      boton.disabled = false;
+      boton.classList.remove("cargando");
     }
   }
 
@@ -303,7 +452,7 @@
     try {
       const nota = await notaActual();
       const r = await api("POST", `/api/paso/${numero}/pista`, { nota });
-      mostrarRespuestaIA("💡 " + r.pista, false);
+      mostrarRespuestaIA("Pista: " + r.pista, false);
     } catch (e) {
       mostrarRespuestaIA("No se pudo obtener la pista: " + e.message, false);
     } finally {
@@ -318,7 +467,7 @@
     try {
       const nota = await notaActual();
       const r = await api("POST", `/api/paso/${numero}/revisar`, { nota });
-      mostrarRespuestaIA("✅ " + r.retroalimentacion, false);
+      mostrarRespuestaIA("Revisión: " + r.retroalimentacion, false);
     } catch (e) {
       mostrarRespuestaIA("No se pudo revisar el trabajo: " + e.message, false);
     } finally {
@@ -359,8 +508,8 @@
 
     const estadoClave = document.getElementById("estado-clave");
     estadoClave.textContent = estado.claveConfigurada
-      ? "✅ Ya tienes una clave de API guardada. Si dejas el campo vacío y guardas, se conserva la clave actual."
-      : "⚠️ Todavía no has configurado una clave de API de Anthropic.";
+      ? "Ya tienes una clave de API guardada. Si dejas el campo vacío y guardas, se conserva la clave actual."
+      : "Todavía no has configurado una clave de API de Anthropic.";
   }
 
   function mensajeConfig(texto, tipo) {
@@ -404,9 +553,9 @@
       mensajeConfig("Probando conexión con la API de Anthropic...", "info");
       try {
         const r = await api("POST", "/api/config/probar", { clave_api, modelo });
-        mensajeConfig("✅ Conexión exitosa. Respuesta: " + r.respuesta, "exito");
+        mensajeConfig("Conexión exitosa. Respuesta: " + r.respuesta, "exito");
       } catch (e) {
-        mensajeConfig("❌ " + e.message, "error");
+        mensajeConfig(e.message, "error");
       } finally {
         boton.disabled = false;
         boton.classList.remove("cargando");

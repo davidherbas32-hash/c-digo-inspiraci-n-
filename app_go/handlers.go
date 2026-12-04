@@ -6,6 +6,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -500,6 +501,42 @@ func (s *servidorApp) manejarExportar(w http.ResponseWriter, r *http.Request) {
 	escribirJSON(w, http.StatusOK, exportacion{Proyecto: proyecto, Pasos: pasos, PasoActual: pasoActual, Tema: tema})
 }
 
+// --- /api/ejecutar ----------------------------------------------------
+
+type ejecutarPeticion struct {
+	Lenguaje string `json:"lenguaje"`
+	Codigo   string `json:"codigo"`
+}
+
+func (s *servidorApp) manejarEjecutar(w http.ResponseWriter, r *http.Request) {
+	var peticion ejecutarPeticion
+	if err := leerJSON(r, &peticion); err != nil {
+		escribirError(w, http.StatusBadRequest, "JSON inválido: "+err.Error())
+		return
+	}
+	lenguaje := strings.TrimSpace(peticion.Lenguaje)
+	if lenguaje == "" {
+		escribirError(w, http.StatusBadRequest, "Falta indicar el lenguaje del código a ejecutar.")
+		return
+	}
+	if strings.TrimSpace(peticion.Codigo) == "" {
+		escribirError(w, http.StatusBadRequest, "No hay código para ejecutar.")
+		return
+	}
+
+	resultado, err := ejecutarCodigo(lenguaje, peticion.Codigo)
+	if err != nil {
+		var ee *errorEjecucion
+		if errors.As(err, &ee) {
+			escribirError(w, http.StatusBadRequest, ee.Error())
+			return
+		}
+		escribirError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	escribirJSON(w, http.StatusOK, resultado)
+}
+
 // registrarRutas conecta todos los endpoints "/api/..." al mux.
 func (s *servidorApp) registrarRutas(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/estado", s.manejarEstado)
@@ -515,4 +552,5 @@ func (s *servidorApp) registrarRutas(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/tema", s.manejarTema)
 	mux.HandleFunc("POST /api/latido", s.manejarLatido)
 	mux.HandleFunc("GET /api/exportar", s.manejarExportar)
+	mux.HandleFunc("POST /api/ejecutar", s.manejarEjecutar)
 }

@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Código Inspiración</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232f6feb'/%3E%3Ctext x='12' y='16.5' font-family='monospace' font-size='11' font-weight='700' fill='white' text-anchor='middle'%3E%3E_%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="/css/estilo.css" />
 </head>
 <body data-tema="claro">
@@ -11,21 +12,17 @@
     <!-- Barra lateral -->
     <nav class="barra-lateral">
       <div class="marca">
-        <span class="marca-icono">✨</span>
+        <span class="marca-icono" aria-hidden="true">CI</span>
         <span class="marca-texto">Código<br>Inspiración</span>
-        <span class="badge-go" title="Backend y servidor local escritos en Go">🐹 Hecho en Go</span>
       </div>
       <ul class="menu">
-        <li><button class="menu-item activo" data-seccion="proyecto">📁 Proyecto</button></li>
-        <li><button class="menu-item" data-seccion="plan">🗺️ Plan de pasos</button></li>
-        <li><button class="menu-item" data-seccion="progreso">🚀 Progreso</button></li>
-        <li><button class="menu-item" data-seccion="config">⚙️ Configuración</button></li>
-        <li><button class="menu-item" data-seccion="acerca">ℹ️ Acerca de</button></li>
+        <li><button class="menu-item activo" data-seccion="proyecto">Proyecto</button></li>
+        <li><button class="menu-item" data-seccion="plan">Plan de pasos</button></li>
+        <li><button class="menu-item" data-seccion="progreso">Progreso</button></li>
+        <li><button class="menu-item" data-seccion="config">Configuración</button></li>
+        <li><button class="menu-item" data-seccion="acerca">Acerca de</button></li>
       </ul>
-      <div class="pie-barra">
-        <span class="pie-barra-texto">Binario único en Go · sin Python · sin instalador</span>
-      </div>
-      <button id="btn-tema" class="btn-tema" title="Cambiar tema">🌙 Oscuro</button>
+      <button id="btn-tema" class="btn-tema" title="Cambiar tema">Tema oscuro</button>
     </nav>
 
     <!-- Panel principal -->
@@ -53,7 +50,7 @@
 
       <!-- Secciones -->
       <section id="seccion-proyecto" class="seccion activa">
-        <h1>📁 Tu proyecto</h1>
+        <h1>Tu proyecto</h1>
         <p class="subtitulo">Describe qué quieres construir. Este es el punto de partida de todo tu plan de aprendizaje.</p>
         <div class="tarjeta tarjeta-formulario">
           <label>Nombre del proyecto
@@ -73,18 +70,18 @@
             </select>
           </label>
           <div class="fila-botones">
-            <button class="btn btn-primario" id="btn-guardar-proyecto">💾 Guardar proyecto</button>
+            <button class="btn btn-primario" id="btn-guardar-proyecto">Guardar proyecto</button>
           </div>
         </div>
       </section>
 
       <section id="seccion-plan" class="seccion">
-        <h1>🗺️ Plan de pasos</h1>
+        <h1>Plan de pasos</h1>
         <p class="subtitulo">Divide tu proyecto en pasos pequeños y manejables. Puedes dejar que Claude lo haga por ti, o pegar un plan que ya tengas.</p>
         <div class="tarjeta">
           <div class="fila-botones">
-            <button class="btn btn-primario btn-grande" id="btn-generar-plan">✨ Generar plan con IA</button>
-            <button class="btn btn-secundario" id="btn-mostrar-manual">📋 Pegar plan manualmente</button>
+            <button class="btn btn-primario btn-grande" id="btn-generar-plan">Generar plan con IA</button>
+            <button class="btn btn-secundario" id="btn-mostrar-manual">Pegar plan manualmente</button>
           </div>
           <div id="caja-manual" class="caja-manual oculto">
             <p class="ayuda-texto">Pega aquí un plan de pasos (una línea = un paso). Puedes separar título y descripción con ":" o "-".</p>
@@ -99,7 +96,7 @@
       </section>
 
       <section id="seccion-progreso" class="seccion">
-        <h1>🚀 Progreso</h1>
+        <h1>Progreso</h1>
         <p class="subtitulo">Trabaja un paso a la vez. Pide pistas si te atoras, y revisa tu trabajo antes de avanzar.</p>
         <div id="progreso-vacio" class="tarjeta oculto">
           <p>Todavía no tienes un plan de pasos. Ve a <strong>Plan de pasos</strong> para generarlo o pegarlo.</p>
@@ -108,13 +105,13 @@
       </section>
 
       <section id="seccion-config" class="seccion">
-        <h1>⚙️ Configuración</h1>
+        <h1>Configuración</h1>
         <p class="subtitulo">Conecta tu propia clave de la API de Anthropic. Se guarda solo en tu computadora.</p>
         <div class="tarjeta tarjeta-formulario">
           <label>Clave de API de Anthropic
             <div class="fila-clave">
               <input type="password" id="input-clave-api" placeholder="sk-ant-..." autocomplete="off" />
-              <button class="btn btn-icono" id="btn-mostrar-clave" title="Mostrar/ocultar">👁️</button>
+              <button class="btn btn-icono" id="btn-mostrar-clave" title="Mostrar/ocultar">Mostrar</button>
             </div>
           </label>
           <p id="estado-clave" class="ayuda-texto">Cargando estado...</p>
@@ -122,8 +119,8 @@
             <select id="input-modelo"></select>
           </label>
           <div class="fila-botones">
-            <button class="btn btn-primario" id="btn-guardar-config">💾 Guardar configuración</button>
-            <button class="btn btn-secundario" id="btn-probar-conexion">🔌 Probar conexión</button>
+            <button class="btn btn-primario" id="btn-guardar-config">Guardar configuración</button>
+            <button class="btn btn-secundario" id="btn-probar-conexion">Probar conexión</button>
           </div>
           <p id="mensaje-config" class="mensaje oculto"></p>
         </div>
@@ -138,22 +135,16 @@
       </section>
 
       <section id="seccion-acerca" class="seccion">
-        <h1>ℹ️ Acerca de</h1>
+        <h1>Acerca de</h1>
         <div class="tarjeta">
           <p class="texto-acerca">
-            <strong>Código Inspiración</strong> — un proyecto educativo que usa la API de
-            Claude (Anthropic) para enseñar a programar paso a paso. Hecho como una
-            pequeña inversión a largo plazo en aprender con IA.
-          </p>
-          <p class="texto-acerca">
-            <span class="badge-go badge-go-grande">🐹 Hecho en Go</span>
-            Este programa es <strong>un único binario escrito en Go</strong> (no en Python):
-            trae su propio servidor local y su interfaz (HTML/CSS/JS) incrustados en el
-            mismo <code>.exe</code>, igual que el punto de venta de este mismo autor. Tus
-            datos se guardan en una base de datos SQLite local, nunca en la nube.
+            <strong>Código Inspiración</strong> es un proyecto educativo que usa la API de
+            Claude, de Anthropic, para enseñar a programar paso a paso. Tus datos (proyecto,
+            plan de pasos y configuración) se guardan en una base de datos local en tu
+            computadora, nunca en la nube.
           </p>
           <div class="fila-botones">
-            <a class="btn btn-secundario" id="btn-exportar" href="/api/exportar" download="codigo_inspiracion_progreso.json">⬇️ Exportar progreso (JSON)</a>
+            <a class="btn btn-secundario" id="btn-exportar" href="/api/exportar" download="codigo_inspiracion_progreso.json">Exportar progreso (JSON)</a>
           </div>
         </div>
       </section>
@@ -170,6 +161,7 @@
     </div>
   </div>
 
+  <script src="/vendor/monaco/vs/loader.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>
